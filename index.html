@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three-Conversation Business Builder — VentureOS AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--p:#C0392B;--pd:#7B241C;--pl:#FDEDEC;--amb:#EF9F27;--bg:#FDF8F7;--sur:#fff;--tx:#1a1a1a;--mu:#6b6b6b;--br:#f5d7d4}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.6}
+.topbar{background:var(--pd);padding:10px 32px;display:flex;align-items:center;justify-content:space-between}
+.tb-brand{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#fff;letter-spacing:.08em;text-transform:uppercase}
+.tb-tag{font-size:11px;color:rgba(255,255,255,.6)}
+.hero{background:var(--pd);padding:56px 32px 48px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-80px;top:-80px;width:400px;height:400px;border-radius:50%;background:rgba(255,255,255,.04)}
+.h-eye{font-size:11px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--pl);margin-bottom:16px;opacity:.8}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(30px,5vw,50px);font-weight:800;color:#fff;line-height:1.1;margin-bottom:14px;max-width:640px}
+.hero h1 em{font-style:normal;color:var(--amb)}
+.hero p{font-size:15px;color:rgba(255,255,255,.72);max-width:500px;line-height:1.7}
+.convos{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.convo-tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:100px;padding:6px 14px;font-size:12px;color:rgba(255,255,255,.9);font-weight:500}
+.main{max-width:780px;margin:0 auto;padding:36px 24px 80px}
+.card{background:var(--sur);border-radius:16px;border:1px solid var(--br);padding:32px;margin-bottom:18px}
+.clabel{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--p);margin-bottom:10px}
+.card h2{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;margin-bottom:6px}
+.card>p{font-size:14px;color:var(--mu);line-height:1.7;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:500;margin-bottom:7px;margin-top:14px;color:var(--tx)}
+input[type=text],select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--br);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:var(--tx);background:var(--bg);transition:border-color .2s;appearance:none}
+textarea{min-height:100px;resize:vertical;line-height:1.6}
+textarea::placeholder{color:#aaa}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);background:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 26px;background:var(--p);color:#fff;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s,transform .1s;margin-top:18px}
+.btn:hover{background:var(--pd)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.loading{display:none;align-items:center;gap:12px;padding:18px;background:var(--pl);border-radius:10px;margin-top:18px;font-size:14px;color:var(--pd)}
+.loading.active{display:flex}
+.spin{width:20px;height:20px;border:2px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:sp .8s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.result{display:none;margin-top:22px;border:1.5px solid var(--p);border-radius:14px;overflow:hidden}
+.result.active{display:block}
+.rh{background:var(--p);padding:14px 22px;display:flex;align-items:center;justify-content:space-between}
+.rh-l{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff}
+.rh-r{font-size:11px;color:rgba(255,255,255,.7)}
+.rb{padding:24px;background:#fff}
+.rb pre{white-space:pre-wrap;font-family:'Inter',sans-serif;font-size:14px;line-height:1.8;color:var(--tx)}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn2{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:1.5px solid var(--br);background:var(--bg);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--tx);transition:border-color .2s}
+.btn2:hover{border-color:var(--p);background:var(--pl);color:var(--pd)}
+.err{background:#FEF2F2;border:1px solid #FCA5A5;border-radius:10px;padding:14px;margin-top:14px;color:#B91C1C;font-size:14px;display:none}
+.err.active{display:block}
+.footer{text-align:center;padding:36px 24px;border-top:1px solid var(--br)}
+.footer p{font-size:12px;color:var(--mu)}.footer a{color:var(--p);text-decoration:none}
+@media(max-width:600px){.g2{grid-template-columns:1fr}.hero{padding:36px 20px 32px}.card{padding:20px}.main{padding:22px 14px 60px}}
+</style>
+</head>
+<body>
+<div class="topbar"><span class="tb-brand">VentureOS AI</span><span class="tb-tag">Free AI Tool · Three-Conversation Business Builder</span></div>
+<div class="hero">
+  <div class="h-eye">Free AI Tool · VentureOS AI</div>
+  <h1>Three conversations.<br><em>One business.</em></h1>
+  <p>Conversation 1: validate your idea. Conversation 2: build your full business infrastructure. Conversation 3: send your first customer outreach. All three — right now, in one session.</p>
+  <div class="convos">
+    <span class="convo-tag">① Validate</span>
+    <span class="convo-tag">② Build</span>
+    <span class="convo-tag">③ Reach your first customer</span>
+  </div>
+</div>
+<div class="main">
+  <div class="card">
+    <div class="clabel">Your one sentence</div>
+    <h2>What problem do you understand — and who has it?</h2>
+    <p>The best businesses start with one sentence. A problem you've seen. A person who has it. A reason they'd pay to fix it. Start there.</p>
+    <label for="idea">Your business idea — one sentence or a few</label>
+    <textarea id="idea" placeholder="e.g. I want to help small care homes reduce the time their staff spend on CQC compliance paperwork. I worked in care for 6 years and watched brilliant carers leave because the admin was crushing them."></textarea>
+    <div class="g2">
+      <div><label for="background">Your background / expertise</label>
+      <input type="text" id="background" placeholder="e.g. 6 years in care management, or software developer, or 10 years in property"></div>
+      <div><label for="location">Where you are based</label>
+      <input type="text" id="location" placeholder="e.g. Birmingham, UK"></div>
+    </div>
+    <button class="btn" id="buildBtn" onclick="runBuild()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+      Have all three conversations now
+    </button>
+  </div>
+  <div class="loading" id="loading"><div class="spin"></div><span id="ltxt">Having conversation one — validating your idea...</span></div>
+  <div class="err" id="err"></div>
+  <div class="result" id="result">
+    <div class="rh"><span class="rh-l">Your Three-Conversation Business Build</span><span class="rh-r" id="rts"></span></div>
+    <div class="rb"><pre id="rtxt"></pre>
+      <div class="acts"><button class="btn2" onclick="copyRes()">📋 Copy full build</button><button class="btn2" onclick="resetForm()">↩ Build another idea</button></div>
+    </div>
+  </div>
+</div>
+<div class="footer"><p>Powered by <a href="https://ventureosai.com" target="_blank">VentureOS AI</a> · From idea to live business in minutes · <a href="https://ventureosai.com" target="_blank">ventureosai.com</a></p></div>
+<script>
+const msgs=["Having conversation one — validating your idea...","Scoring market pain and customer profiles...","Having conversation two — building your business...","Creating your brand, structure, and website copy...","Having conversation three — finding your first customer..."];
+let mi;
+async function runBuild(){
+  const idea=document.getElementById('idea').value.trim();
+  const background=document.getElementById('background').value.trim()||'not specified';
+  const location=document.getElementById('location').value.trim()||'not specified';
+  if(!idea||idea.length<15){showErr('Please describe your business idea in at least a sentence.');return;}
+  clearErr();showLoad();document.getElementById('buildBtn').disabled=true;document.getElementById('result').classList.remove('active');
+  let idx=0;mi=setInterval(()=>{idx=(idx+1)%msgs.length;document.getElementById('ltxt').textContent=msgs[idx];},2000);
+  const prompt=`You are a founding team of experts — startup strategist, brand designer, business lawyer, and sales specialist — running three sequential conversations with this founder. Be specific, creative, and commercially sharp throughout.
+
+Founder: "${idea}"
+Background: ${background}
+Location: ${location}
+
+Structure your output as three distinct conversations:
+
+━━━ CONVERSATION ONE: VALIDATION ━━━
+
+**PAIN SCORE: X/10**
+[Score with 2 sentences — is this a real problem people will urgently pay to fix?]
+
+**THE MARKET**
+[Size the opportunity specifically — how many potential customers, what do they spend on this problem today, what is the addressable market value]
+
+**YOUR 3 PAYING CUSTOMERS**
+[Specific profiles — name the person, their situation, why they pay, and how much they'd pay]
+1. [Profile]: [situation + payment motivation + realistic price point]
+2. [Profile]: [situation + payment motivation + realistic price point]
+3. [Profile]: [situation + payment motivation + realistic price point]
+
+**COMPETITIVE LANDSCAPE**
+[3 existing solutions + the specific gap this idea could own]
+1. [Competitor/alternative]: Gap: [what they miss]
+2. [Competitor/alternative]: Gap: [what they miss]
+3. [Competitor/alternative]: Gap: [what they miss]
+
+━━━ CONVERSATION TWO: BUILD ━━━
+
+**BUSINESS NAME OPTIONS**
+[4 options — varied styles, each with 1-line rationale]
+1. [Name] — [rationale]
+2. [Name] — [rationale]
+3. [Name] — [rationale]
+4. [Name] — [rationale]
+
+**BRAND IDENTITY**
+Tagline: [punchy, outcome-focused]
+Voice: [3 adjectives]
+Colours: #XXXXXX (primary) · #XXXXXX (secondary)
+
+**WEBSITE HERO**
+Headline: [outcome-focused, not feature-focused]
+Subheadline: [handles the main objection]
+CTA: [action text]
+
+**LEGAL STRUCTURE**
+[Recommended structure for their location + 2 sentences on why]
+
+**PRICING MODEL**
+[Specific recommended pricing — not a range, an actual model with numbers]
+
+━━━ CONVERSATION THREE: FIRST CUSTOMER ━━━
+
+**WHO TO CONTACT FIRST**
+[The exact type of person, where to find them, why they are the ideal first customer]
+
+**YOUR FIRST OUTREACH MESSAGE**
+[The exact message — channel recommendation + actual words to use. Make it specific to their idea and their background.]
+
+**WHAT TO SAY IN THE FIRST MEETING**
+[3 questions to ask + 1 thing to demonstrate]
+
+Make every element specific to their idea, background, and location.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error?.message||'API error');
+    showResult(d.content?.find(b=>b.type==='text')?.text||'');
+  }catch(e){showErr('Something went wrong: '+e.message);}
+  finally{clearInterval(mi);hideLoad();document.getElementById('buildBtn').disabled=false;}
+}
+function showLoad(){document.getElementById('loading').classList.add('active');document.getElementById('ltxt').textContent=msgs[0];}
+function hideLoad(){document.getElementById('loading').classList.remove('active');}
+function showErr(m){const e=document.getElementById('err');e.textContent=m;e.classList.add('active');}
+function clearErr(){document.getElementById('err').classList.remove('active');}
+function showResult(t){document.getElementById('rtxt').textContent=t;document.getElementById('rts').textContent=new Date().toLocaleTimeString();document.getElementById('result').classList.add('active');document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});}
+function copyRes(){navigator.clipboard.writeText(document.getElementById('rtxt').textContent).then(()=>{const b=event.target;b.textContent='✓ Copied!';setTimeout(()=>b.textContent='📋 Copy full build',2000);});}
+function resetForm(){['idea','background','location'].forEach(id=>document.getElementById(id).value='');document.getElementById('result').classList.remove('active');window.scrollTo({top:0,behavior:'smooth'});}
+</script>
+</body>
+</html>
